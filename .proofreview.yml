@@ -2,3 +2,7 @@
 version: 1
 execution:
   services: ["mongo:4.4"]   # app.js connects to mongodb://127.0.0.1:27017
+security:
+  dynamic: true             # confirm security findings by attacking the running app (opt-in)
+  start_command: node app.js
+  port: 3000
