@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+
+<div class="ui main text container">
+    <div class="ui huge header">Activity</div>
+
+    <form class="ui form" action="/reports/search" method="get">
+        <input type="text" name="q" value="<%= term %>" placeholder="Meeting title">
+        <button class="ui primary button">Search</button>
+    </form>
+
+    <p>
+        <% counts.forEach(function(c){ %>
+            <span class="ui label"><%= c.action %>: <%= c.n %></span>
+        <% }); %>
+    </p>
+
+    <table class="ui table">
+        <thead><tr><th>When</th><th>Action</th><th>Meeting</th></tr></thead>
+        <tbody>
+        <% events.forEach(function(e){ %>
+            <tr><td><%= e.at %></td><td><%= e.action %></td><td><%= e.title %></td></tr>
+        <% }); %>
+        <% if (!events.length) { %>
+            <tr><td colspan="3">No activity found.</td></tr>
+        <% } %>
+        </tbody>
+    </table>
+    <p><a href="/meetings">Back to meetings</a></p>
+</div>
+
+<%- include('partials/footer') %>

@@ -12,6 +12,24 @@
                 <p><em><b>Timing:</b></em> <%= data.timing %></p>
                 <p><em><b>With:</b></em> <%= data.withw %></p>
 
+                <form action="/meetings/<%= data._id %>/notes?_method=PUT" method="post" class="ui form">
+                    <textarea name="notes" rows="2" maxlength="2000" placeholder="Notes"><%= data.notes %></textarea>
+                    <button class="ui basic button mini">Save notes</button>
+                </form>
+
+                <% (data.attachments || []).forEach(function(file){ %>
+                    <p><a href="/attachments?file=<%= encodeURIComponent(file.stored) %>"><%= file.name %></a></p>
+                <% }); %>
+                <form action="/meetings/<%= data._id %>/attachments" method="post" class="ui form">
+                    <input type="text" name="name" placeholder="agenda.txt" maxlength="100">
+                    <textarea name="content" rows="2" placeholder="Attachment text"></textarea>
+                    <button class="ui basic button mini">Attach</button>
+                </form>
+
+                <form style="display: inline;" action="/meetings/<%= data._id %>/remind" method="post">
+                    <button class="ui basic button mini">Send reminder</button>
+                </form>
+
 
 
 
@@ -28,6 +46,12 @@
             <% }); %>
 
            </div>
+
+           <div class="ui pagination menu">
+               <% if (page > 1) { %><a class="item" href="/meetings?page=<%= page - 1 %>">Previous</a><% } %>
+               <a class="item" href="/meetings?page=<%= page + 1 %>">Next</a>
+           </div>
+           <p><a href="/reports/search">Activity</a> · <a href="/meetings/upcoming">Upcoming this week</a></p>
 
         </div>
         </div> <!-- divided items -->

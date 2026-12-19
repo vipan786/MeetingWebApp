@@ -3,6 +3,8 @@ const customerSchema= new mongoose.Schema({
     title: String,
     timing:Date,
     withw:String,
+    notes: {type: String, default: ""},
+    attachments: [{name: String, stored: String}],
 
     author: {
         id: {

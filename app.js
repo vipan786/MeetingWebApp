@@ -8,6 +8,10 @@ var User              = require("./models/user");
 var  LocalStrategy    = require("passport-local");
 const Customer        = require("./models/DB_Schema");
 var flash             = require("connect-flash");
+const reports         = require("./lib/reports");
+const { meetingInput, pageNumber } = require("./lib/validate");
+
+const PER_PAGE = 10;
 
 const user = require("./models/user")
 mongoose.connect(" mongodb://127.0.0.1:27017/USERS6",{
@@ -49,6 +53,8 @@ app.use(function (req,res,next){
     res.locals.currentUser = req.user;
     next();
 });
+app.use(require("./routes/extras")(isLoggedIn));
+
 //redirect to index page and then to show page
 app.get("/",function (req,res){
     res.redirect("/meetings");
@@ -58,8 +64,8 @@ app.get("/",function (req,res){
 //finding the data of particular user and show them
 app.get("/meetings",isLoggedIn,function (req,res){
 
-
-    Customer.find({"author.id":req.user.id},function (err,dt)
+    const page = pageNumber(req.query.page);
+    Customer.find({"author.id":req.user.id}).sort({timing:1}).skip(page * PER_PAGE).limit(PER_PAGE).exec(function (err,dt)
     {
 
         if (err) {
@@ -68,7 +74,7 @@ app.get("/meetings",isLoggedIn,function (req,res){
                  }
         else
                 {
-                     res.render("index",{meeting:dt,currentUser:req.user});
+                     res.render("index",{meeting:dt,currentUser:req.user,page:page});
                 }
 
        })
@@ -77,7 +83,11 @@ app.get("/meetings",isLoggedIn,function (req,res){
 app.post("/create/:id",isLoggedIn,function(req,res){
 
 
-    const { title, timing,withw } = req.body;
+    const { value, errors } = meetingInput(req.body);
+    if (errors.length) {
+        req.flash("error", errors.join(". "));
+        return res.redirect("/meetings/" + req.user._id + "/new");
+    }
 
     User.findById(req.params.id,function (err,founddata){
         if(err)
@@ -85,10 +95,15 @@ app.post("/create/:id",isLoggedIn,function(req,res){
                     res.render("/");
                }
         else
-               {    const meet = new Customer({ title, timing,withw });
+               {    const meet = new Customer(value);
                     meet.author.id = req.user._id;
-                    meet.save()
-                    res.redirect("/");
+                    meet.save(function (err){
+                        if (err) {
+                            return res.status(500).send("Could not save the meeting");
+                        }
+                        reports.logEvent(req.user._id, "create", value.title);
+                        res.redirect("/");
+                    });
                }
     });
 });
